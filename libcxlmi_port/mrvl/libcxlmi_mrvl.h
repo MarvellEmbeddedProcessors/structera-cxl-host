@@ -86,6 +86,21 @@ int mrvl_cmd_get_fw_components_version_info(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_get_fw_components_version_info_rsp *ret);
 
+int mrvl_cmd_set_log_level(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_set_log_level_req *in);
+int mrvl_cmd_get_component_logs(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_get_component_logs_req *in,
+				    struct mrvl_cmd_get_component_logs_rsp *ret,
+				    size_t max_log_size);
+int mrvl_cmd_config_hotpage(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_config_hotpage_req *in);
+int mrvl_cmd_get_log_level(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_log_level_rsp *ret);
+
 #ifdef __cplusplus
 }
 #endif

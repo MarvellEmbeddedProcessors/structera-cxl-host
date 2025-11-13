@@ -247,7 +247,53 @@ struct mrvl_cmd_get_fw_components_version_info_rsp {
 	struct __attribute__((packed))
 	{
 		char fw_version_string[64];
-	} component_info[8];
+	} component_info[8]; // number of components in firmware
+} __attribute__((packed));
+
+/* Set Log Level (opcode E300h) */
+struct mrvl_cmd_set_log_level_req
+{
+	uint8_t module_id;
+	uint8_t log_level;
+	uint16_t rsvd;
+} __attribute__((packed));
+
+/* Get Component Logs (opcode E301h) */
+struct mrvl_cmd_get_component_logs_req
+{
+	uint8_t	    component_id;
+	uint8_t	    rsvd[3];
+} __attribute__((packed));
+
+struct mrvl_cmd_get_component_logs_rsp
+{
+	uint16_t log_size;
+	uint8_t  rsvd[6];
+	uint8_t	 data[];
+} __attribute__((packed));
+
+/* Configure Hotpage (opcode E302h) */
+struct mrvl_cmd_config_hotpage_req
+{
+        uint64_t     iova_addr;
+        uint32_t     iova_region_size;
+        uint8_t      region;
+        uint8_t      rsvd[2];
+        uint32_t     hotlist_size;
+} __attribute__((packed));
+
+/* Get Log Level (opcode E303h) */
+struct mrvl_cmd_get_log_level_rsp
+{
+	uint8_t 	module_count;
+	uint8_t 	rsvd[7];
+	#define MRVL_FW_LOG_MODULE_COUNT 11 // number of modules in firmware
+	struct __attribute__((packed))
+	{
+		uint8_t 	module_id;
+		uint8_t 	log_level;
+		uint8_t 	rsvd[6];
+	} modules[MRVL_FW_LOG_MODULE_COUNT];
 } __attribute__((packed));
 
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

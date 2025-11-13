@@ -732,3 +732,135 @@ CXLMI_EXPORT int mrvl_cmd_get_fw_components_version_info(struct cxlmi_endpoint *
 
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_set_log_level(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_set_log_level_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_set_log_level_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), LOGGING, SET_LOG_LEVEL);
+	req_pl = (struct mrvl_cmd_set_log_level_req *)req->payload;
+	req_pl->module_id = in->module_id;
+	req_pl->log_level = in->log_level;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_component_logs(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_get_component_logs_req *in,
+				    struct mrvl_cmd_get_component_logs_rsp *ret,
+				    size_t max_log_size)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_get_component_logs_req *req_pl;
+	struct mrvl_cmd_get_component_logs_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), LOGGING, GET_COMPONENT_LOGS);
+
+	req_pl = (struct mrvl_cmd_get_component_logs_req *)req->payload;
+	req_pl->component_id = in->component_id;
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_component_logs_rsp *)rsp->payload;
+	ret->log_size = le16_to_cpu(rsp_pl->log_size);
+
+	if (ret->log_size > 0 && ret->log_size <= max_log_size)
+	{
+		memcpy(ret->data, rsp_pl->data, ret->log_size);
+	}
+	else if (ret->log_size > max_log_size)
+	{
+		rc = -1; // invalid log length
+	}
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_config_hotpage(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_config_hotpage_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_config_hotpage_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), LOGGING, CONFIG_HOTPAGE);
+
+	req_pl = (struct mrvl_cmd_config_hotpage_req *)req->payload;
+	req_pl->iova_addr = cpu_to_le64(in->iova_addr);
+	req_pl->iova_region_size = cpu_to_le32(in->iova_region_size);
+	req_pl->region = in->region;
+	req_pl->hotlist_size = cpu_to_le32(in->hotlist_size);
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_log_level(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_log_level_rsp *ret)
+{
+	int i, rc;
+	ssize_t rsp_sz, rsp_sz_min;
+	struct mrvl_cmd_get_log_level_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, LOGGING, GET_LOG_LEVEL);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl) - sizeof(rsp_pl->modules); // command length can be variable
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz_min);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_log_level_rsp *)rsp->payload;
+	ret->module_count = rsp_pl->module_count;
+	for (i = 0; i < ret->module_count; i++)
+	{
+		ret->modules[i].module_id = rsp_pl->modules[i].module_id;
+		ret->modules[i].log_level = rsp_pl->modules[i].log_level;
+	}
+
+	return rc;
+}
