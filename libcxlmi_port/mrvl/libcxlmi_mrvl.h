@@ -108,6 +108,19 @@ int mrvl_cmd_inject_core_error(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_inject_core_error_req *in);
 
+int mrvl_cmd_get_debug_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_debug_config_req *in,
+				    struct mrvl_cmd_get_debug_config_rsp *ret);
+int mrvl_cmd_set_debug_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_set_debug_config_req *in);
+int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_debug_traces_req *in,
+				    struct mrvl_cmd_get_debug_traces_rsp *ret,
+				    size_t max_data_size);
+
 #ifdef __cplusplus
 }
 #endif

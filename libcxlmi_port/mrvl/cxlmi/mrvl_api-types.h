@@ -318,4 +318,54 @@ struct mrvl_cmd_inject_core_error_req
 	uint8_t      rsvd[3];
 } __attribute__((packed));
 
+/* Get Debug Config (opcode E501h) */
+struct mrvl_cmd_get_debug_config_req
+{
+	uint16_t	config_id;
+	uint16_t	payload_length;
+	uint8_t		rsvd[4];
+	uint8_t		data[];
+} __attribute__((packed));
+
+struct mrvl_cmd_get_debug_config_rsp
+{
+	union {
+		uint32_t ltssm_state;
+		uint64_t rutils_data;
+		struct __attribute__((packed)) {
+			uint64_t  perf_counter_config_reg;
+			uint64_t  perf_counter_config_continue_reg;
+			uint64_t  read_hit_config_reg;
+			uint64_t  read_command_config_reg;
+			uint64_t  write_command_config_reg;
+		} dss_perf_counter_config;
+	};
+} __attribute__((packed));
+
+/* Set Debug Config (opcode E502h) */
+struct mrvl_cmd_set_debug_config_req
+{
+	uint16_t	config_id;
+	uint16_t	payload_len;
+	uint8_t		rsvd[4];
+	uint8_t		data[];
+} __attribute__((packed));
+
+/* Get Debug Traces (opcode E503h) */
+struct mrvl_cmd_get_debug_traces_req
+{
+	uint16_t      module_id;
+	uint16_t      trace_offset;
+} __attribute__((packed));
+
+struct mrvl_cmd_get_debug_traces_rsp
+{
+	uint16_t module_id;
+	uint16_t read_offset;
+	uint16_t trace_size;
+	uint8_t  more_data;
+	uint8_t  rsvd;
+	uint8_t	 trace_data[];
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

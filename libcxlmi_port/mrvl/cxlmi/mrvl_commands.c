@@ -920,3 +920,142 @@ CXLMI_EXPORT int mrvl_cmd_inject_core_error(struct cxlmi_endpoint *ep,
 	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_get_debug_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_debug_config_req *in,
+				    struct mrvl_cmd_get_debug_config_rsp *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_get_debug_config_req *req_pl;
+	struct mrvl_cmd_get_debug_config_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl) + (in->payload_length > 0 ? in->payload_length : 0);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl) + in->payload_length, DEBUG, GET_DEBUG_CONFIG);
+
+	req_pl = (struct mrvl_cmd_get_debug_config_req *)req->payload;
+	req_pl->config_id = cpu_to_le16(in->config_id);
+	req_pl->payload_length = cpu_to_le16(in->payload_length);
+	
+	if (in->payload_length > 0) {
+		memcpy(req_pl->data, in->data, in->payload_length);
+	}
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_debug_config_rsp *)rsp->payload;
+	switch (in->config_id) {
+		case 1: // ltssm data
+			ret->ltssm_state = le32_to_cpu(rsp_pl->ltssm_state);
+			break;
+		case 3: // rutils data
+			ret->rutils_data = le64_to_cpu(rsp_pl->rutils_data);	
+			break;
+		case 5: // dss performance counters
+			ret->dss_perf_counter_config.perf_counter_config_reg = le64_to_cpu(rsp_pl->dss_perf_counter_config.perf_counter_config_reg);
+			ret->dss_perf_counter_config.perf_counter_config_continue_reg = le64_to_cpu(rsp_pl->dss_perf_counter_config.perf_counter_config_continue_reg);
+			ret->dss_perf_counter_config.read_hit_config_reg = le64_to_cpu(rsp_pl->dss_perf_counter_config.read_hit_config_reg);
+			ret->dss_perf_counter_config.read_command_config_reg = le64_to_cpu(rsp_pl->dss_perf_counter_config.read_command_config_reg);
+			ret->dss_perf_counter_config.write_command_config_reg = le64_to_cpu(rsp_pl->dss_perf_counter_config.write_command_config_reg);
+			break;
+		default:
+			rc = -1; // unsupported option 
+	}
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_set_debug_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_set_debug_config_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_set_debug_config_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl) + in->payload_len;
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, req_sz, DEBUG, SET_DEBUG_CONFIG);
+
+	req_pl = (struct mrvl_cmd_set_debug_config_req *)req->payload;
+	req_pl->config_id = cpu_to_le16(in->config_id);
+	req_pl->payload_len = cpu_to_le16(in->payload_len);
+	
+	// TODO: support individual struct members
+	if (in->payload_len > 0) {
+		memcpy(req_pl->data, in->data, in->payload_len);
+	}
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_debug_traces_req *in,
+				    struct mrvl_cmd_get_debug_traces_rsp *ret,
+				    size_t max_data_size)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_get_debug_traces_req *req_pl;
+	struct mrvl_cmd_get_debug_traces_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, req_sz, DEBUG, GET_DEBUG_TRACES);
+
+	req_pl = (struct mrvl_cmd_get_debug_traces_req *)req->payload;
+	req_pl->module_id = cpu_to_le16(in->module_id);
+	req_pl->trace_offset = cpu_to_le16(in->trace_offset);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_data_size;
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_debug_traces_rsp *)rsp->payload;
+	ret->module_id = le16_to_cpu(rsp_pl->module_id);
+	ret->read_offset = le16_to_cpu(rsp_pl->read_offset);
+	ret->trace_size = le16_to_cpu(rsp_pl->trace_size);
+	ret->more_data = rsp_pl->more_data;
+
+	if (ret->trace_size > 0 && ret->trace_size <= max_data_size)
+	{
+		memcpy(ret->trace_data, rsp_pl->trace_data, ret->trace_size);
+	}
+	else if (ret->trace_size > max_data_size)
+	{
+		rc = -1; // invalid data length
+	}
+
+	return rc;
+}
