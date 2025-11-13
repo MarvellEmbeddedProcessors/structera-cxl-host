@@ -101,6 +101,13 @@ int mrvl_cmd_get_log_level(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_get_log_level_rsp *ret);
 
+int mrvl_cmd_inject_memory_error(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_inject_memory_error_req *in);
+int mrvl_cmd_inject_core_error(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_inject_core_error_req *in);
+
 #ifdef __cplusplus
 }
 #endif

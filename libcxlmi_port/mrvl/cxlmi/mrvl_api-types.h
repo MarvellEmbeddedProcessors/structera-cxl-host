@@ -296,4 +296,26 @@ struct mrvl_cmd_get_log_level_rsp
 	} modules[MRVL_FW_LOG_MODULE_COUNT];
 } __attribute__((packed));
 
+/* Inject Memory Error (opcode E400h) */
+struct mrvl_cmd_inject_memory_error_req
+{
+    uint64_t     start_memory_addr;
+    uint64_t     end_memory_addr;
+    uint8_t      error_type;
+    uint8_t      error_subtype;
+    uint8_t      error_bit_mask_position;
+	uint8_t      first_byte_number;
+    uint8_t      ca_parity_error_cmd_type;
+    uint8_t      ecc_target;
+    uint8_t      rsvd[2];
+} __attribute__((packed));
+
+/* Inject Core Error (opcode E401h) */
+struct mrvl_cmd_inject_core_error_req
+{
+	uint32_t     error_type;
+	uint8_t      core_id;
+	uint8_t      rsvd[3];
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

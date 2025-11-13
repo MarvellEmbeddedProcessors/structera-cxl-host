@@ -864,3 +864,59 @@ CXLMI_EXPORT int mrvl_cmd_get_log_level(struct cxlmi_endpoint *ep,
 
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_inject_memory_error(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_inject_memory_error_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_inject_memory_error_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ERROR_INJECTION, INJECT_MEMORY_ERROR);
+
+	req_pl = (struct mrvl_cmd_inject_memory_error_req *)req->payload;
+	req_pl->start_memory_addr = cpu_to_le64(in->start_memory_addr);
+	req_pl->end_memory_addr = cpu_to_le64(in->end_memory_addr);
+	req_pl->error_type = in->error_type;
+	req_pl->error_subtype = in->error_subtype;
+	req_pl->error_bit_mask_position = in->error_bit_mask_position;
+	req_pl->first_byte_number = in->first_byte_number;
+	req_pl->ca_parity_error_cmd_type = in->ca_parity_error_cmd_type;
+	req_pl->ecc_target = in->ecc_target;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_inject_core_error(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_inject_core_error_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_inject_core_error_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ERROR_INJECTION, INJECT_CORE_ERROR);
+
+	req_pl = (struct mrvl_cmd_inject_core_error_req *)req->payload;
+	req_pl->error_type = cpu_to_le32(in->error_type);
+	req_pl->core_id = in->core_id;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+	return rc;
+}
