@@ -496,3 +496,65 @@ CXLMI_EXPORT int mrvl_cmd_flush_page_ranges(struct cxlmi_endpoint *ep,
 
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_get_compression_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_compression_config_rsp *ret)
+{
+	int i, rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_get_compression_config_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &(req), 0, CDB, GET_COMPRESSION_CONFIG);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_compression_config_rsp *)rsp->payload;
+
+	for (i = 0; i < ARRAY_SIZE(ret->cdb_config); i++) {
+		ret->cdb_config[i].comp_effort = rsp_pl->cdb_config[i].comp_effort;
+		ret->cdb_config[i].comp_ratio_threshold = rsp_pl->cdb_config[i].comp_ratio_threshold;
+		ret->cdb_config[i].free_list_low_threshold = le32_to_cpu(rsp_pl->cdb_config[i].free_list_low_threshold);
+		ret->cdb_config[i].free_list_high_threshold = le32_to_cpu(rsp_pl->cdb_config[i].free_list_high_threshold);
+	}
+	ret->ipg_size = rsp_pl->ipg_size;
+	ret->idc_size = le16_to_cpu(rsp_pl->idc_size);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_set_compression_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_set_compression_config_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_set_compression_config_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), CDB, SET_COMPRESSION_CONFIG);
+
+	req_pl = (struct mrvl_cmd_set_compression_config_req *)req->payload;
+	req_pl->comp_effort = in->comp_effort;
+	req_pl->comp_ratio_threshold = in->comp_ratio_threshold;
+	req_pl->free_list_low_threshold = cpu_to_le32(in->free_list_low_threshold);
+	req_pl->free_list_high_threshold = cpu_to_le32(in->free_list_high_threshold);
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+	return rc;
+}

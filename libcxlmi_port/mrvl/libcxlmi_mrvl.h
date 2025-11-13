@@ -63,6 +63,13 @@ int mrvl_cmd_flush_page_ranges(struct cxlmi_endpoint *ep,
                     struct mrvl_cmd_page_ranges_list_req *in,
 				    struct mrvl_cmd_page_ranges_list_rsp *ret);
 
+int mrvl_cmd_get_compression_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_compression_config_rsp *ret);
+int mrvl_cmd_set_compression_config(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_set_compression_config_req *in);
+
 #ifdef __cplusplus
 }
 #endif

@@ -163,4 +163,28 @@ struct mrvl_cmd_page_ranges_list_rsp
 	uint32_t trim_buffer_write_index;
 } __attribute__((packed));
 
+/* Get Compression Config (opcode 0xE100h) */
+struct mrvl_cmd_get_compression_config_rsp
+{
+	struct __attribute__((packed)) {
+		uint8_t     comp_effort;
+		uint8_t     comp_ratio_threshold;
+		uint32_t    free_list_low_threshold;
+		uint32_t    free_list_high_threshold;
+		uint8_t     rsvd[6];
+	} cdb_config[4];
+	uint8_t		     ipg_size;
+	uint16_t	     idc_size;
+} __attribute__((packed));
+
+/* Set Compression Config (opcode E101h) */
+struct mrvl_cmd_set_compression_config_req
+{
+	uint8_t     comp_effort;
+	uint8_t     comp_ratio_threshold;
+	uint32_t    free_list_low_threshold;
+	uint32_t    free_list_high_threshold;
+	uint8_t     rsvd[6];
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H
