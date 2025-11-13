@@ -84,4 +84,52 @@ struct mrvl_cmd_get_qos_devload_control_rsp
 	uint8_t     config;
 } __attribute__((packed));
 
+/* Load Core Image (opcode D001h) */
+struct mrvl_cmd_load_core_image_req
+{
+	uint64_t	img_addr_offset;
+	uint64_t	img_info;
+} __attribute__((packed));
+
+struct mrvl_cmd_load_core_image_rsp
+{
+	uint16_t	vendor_return_code;
+	uint16_t	reserved;
+} __attribute__((packed));
+
+/* Reset Core (opcode D002h) */
+struct mrvl_cmd_reset_core_rsp
+{
+	uint16_t	vendor_return_code;
+	uint16_t	reserved;
+} __attribute__((packed));
+
+/* Get Core Status (opcode D003h) */
+struct mrvl_cmd_get_core_status_rsp
+{
+	uint8_t		core_status[16];
+} __attribute__((packed));
+
+/* Get Core Custom Data (opcode D004h) */
+struct mrvl_cmd_get_core_custom_data_rsp
+{
+	uint32_t              custom_data_len;
+	uint8_t               custom_data[];
+} __attribute__((packed));
+
+/* Last Core Command Status (opcode D005h) */
+struct mrvl_cmd_last_core_command_status_req
+{
+	uint16_t	opcode;
+	uint16_t	rsvd;
+} __attribute__((packed));
+
+struct mrvl_cmd_last_core_command_status_rsp
+{
+	uint8_t		status;
+	uint8_t		percent_complete;
+	uint16_t	opcode;
+	uint16_t	ret_val;
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

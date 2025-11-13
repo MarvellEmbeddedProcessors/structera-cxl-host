@@ -32,6 +32,25 @@ int mrvl_cmd_get_qos_devload_control(struct cxlmi_endpoint *ep,
                     struct mrvl_cmd_get_qos_devload_control_req *in,
 				    struct mrvl_cmd_get_qos_devload_control_rsp *ret);
 
+int mrvl_cmd_load_core_image(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_load_core_image_req *in,
+				    struct mrvl_cmd_load_core_image_rsp *ret);
+int mrvl_cmd_reset_core(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_reset_core_rsp *ret);
+int mrvl_cmd_get_core_status(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_core_status_rsp *ret);
+int mrvl_cmd_get_core_custom_data(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_core_custom_data_rsp *ret,
+				    size_t max_data_len);
+int mrvl_cmd_get_last_core_command_status(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_last_core_command_status_req *in,
+				    struct mrvl_cmd_last_core_command_status_rsp *ret);
+
 #ifdef __cplusplus
 }
 #endif
