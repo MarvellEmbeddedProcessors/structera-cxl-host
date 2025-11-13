@@ -187,4 +187,67 @@ struct mrvl_cmd_set_compression_config_req
 	uint8_t     rsvd[6];
 } __attribute__((packed));
 
+/* DRAM Decode Address (opcode E200h) */
+struct mrvl_dram_address_info
+{
+	uint8_t		is_pa;
+	union {
+		uint64_t pa;
+		struct __attribute__((packed))
+		{
+			uint64_t	offset;
+			uint32_t	row;
+			uint16_t	channel;
+			uint16_t	dimm;
+			uint16_t	rank;
+			uint16_t	bank_group;
+			uint16_t	bank;
+			uint16_t	column;
+		} dss_geometry;
+	};
+	uint8_t		rsvd[7];
+} __attribute__((packed));
+
+/* Get DIMM SPD Data (opcode E201h) */
+struct mrvl_cmd_get_dimm_spd_data_req
+{
+	uint8_t	dimm_id;
+} __attribute__((packed));
+
+struct mrvl_cmd_get_dimm_spd_data_rsp
+{
+	#define DIMM_SPD_DATA_SIZE	1024
+	uint8_t	data[DIMM_SPD_DATA_SIZE];
+} __attribute__((packed));
+
+/* DPA Derive Address (opcode E202h) */
+struct mrvl_cmd_dpa_derive_req
+{
+	uint8_t is_relative;
+	union {
+		struct {
+			uint8_t region;
+			uint64_t offset;
+			uint8_t rsvd0[6];
+		} __attribute__((packed));
+		struct {
+			uint64_t hpa;
+			uint8_t rsvd1[7];
+		} __attribute__((packed));
+	};
+} __attribute__((packed));
+
+struct mrvl_cmd_dpa_derive_rsp
+{
+	uint64_t	dpa;
+} __attribute__((packed));
+
+/* Get FW Components Version Info (opcode E203h) */
+struct mrvl_cmd_get_fw_components_version_info_rsp {
+	struct __attribute__((packed))
+	{
+		char fw_version_string[64];
+	} component_info[8];
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

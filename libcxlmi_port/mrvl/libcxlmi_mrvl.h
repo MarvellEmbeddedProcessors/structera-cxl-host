@@ -70,6 +70,22 @@ int mrvl_cmd_set_compression_config(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_set_compression_config_req *in);
 
+int mrvl_cmd_dram_decode_address(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_dram_address_info *in,
+				    struct mrvl_dram_address_info *ret);
+int mrvl_cmd_get_dimm_spd_data(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_dimm_spd_data_req *in,
+				    struct mrvl_cmd_get_dimm_spd_data_rsp *ret);
+int mrvl_cmd_dpa_derive_address(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_dpa_derive_req *in,
+				    struct mrvl_cmd_dpa_derive_rsp *ret);
+int mrvl_cmd_get_fw_components_version_info(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_fw_components_version_info_rsp *ret);
+
 #ifdef __cplusplus
 }
 #endif

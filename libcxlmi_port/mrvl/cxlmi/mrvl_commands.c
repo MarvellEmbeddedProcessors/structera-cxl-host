@@ -558,3 +558,177 @@ CXLMI_EXPORT int mrvl_cmd_set_compression_config(struct cxlmi_endpoint *ep,
 	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_dram_decode_address(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_dram_address_info *in,
+				    struct mrvl_dram_address_info *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_dram_address_info *req_pl;
+	struct mrvl_dram_address_info *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), DRAM, DRAM_DECODE_ADDRESS);
+
+	req_pl = (struct mrvl_dram_address_info *)req->payload;
+	req_pl->is_pa = in->is_pa;
+
+	if (in->is_pa) {
+		req_pl->pa = cpu_to_le64(in->pa);
+	} else {
+		req_pl->dss_geometry.offset = cpu_to_le64(in->dss_geometry.offset);
+		req_pl->dss_geometry.row = cpu_to_le32(in->dss_geometry.row);
+		req_pl->dss_geometry.channel = cpu_to_le16(in->dss_geometry.channel);
+		req_pl->dss_geometry.dimm = cpu_to_le16(in->dss_geometry.dimm);
+		req_pl->dss_geometry.rank = cpu_to_le16(in->dss_geometry.rank);
+		req_pl->dss_geometry.bank_group = cpu_to_le16(in->dss_geometry.bank_group);
+		req_pl->dss_geometry.bank = cpu_to_le16(in->dss_geometry.bank);
+		req_pl->dss_geometry.column = cpu_to_le16(in->dss_geometry.column);
+	}
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_dram_address_info *)rsp->payload;
+	ret->is_pa = rsp_pl->is_pa;
+
+	if (ret->is_pa) {
+		ret->pa = le64_to_cpu(rsp_pl->pa);
+	} else {
+		ret->dss_geometry.offset = le64_to_cpu(rsp_pl->dss_geometry.offset);
+		ret->dss_geometry.row = le32_to_cpu(rsp_pl->dss_geometry.row);
+		ret->dss_geometry.channel = le16_to_cpu(rsp_pl->dss_geometry.channel);
+		ret->dss_geometry.dimm = le16_to_cpu(rsp_pl->dss_geometry.dimm);
+		ret->dss_geometry.rank = le16_to_cpu(rsp_pl->dss_geometry.rank);
+		ret->dss_geometry.bank_group = le16_to_cpu(rsp_pl->dss_geometry.bank_group);
+		ret->dss_geometry.bank = le16_to_cpu(rsp_pl->dss_geometry.bank);
+		ret->dss_geometry.column = le16_to_cpu(rsp_pl->dss_geometry.column);
+	}
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_dimm_spd_data(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_dimm_spd_data_req *in,
+				    struct mrvl_cmd_get_dimm_spd_data_rsp *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_get_dimm_spd_data_req *req_pl;
+	struct mrvl_cmd_get_dimm_spd_data_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), DRAM, GET_DIMM_SPD_DATA);
+
+	req_pl = (struct mrvl_cmd_get_dimm_spd_data_req *)req->payload;
+	req_pl->dimm_id = in->dimm_id;
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_dimm_spd_data_rsp *)rsp->payload;
+	memcpy(ret->data, rsp_pl->data, DIMM_SPD_DATA_SIZE);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_dpa_derive_address(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_dpa_derive_req *in,
+				    struct mrvl_cmd_dpa_derive_rsp *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_dpa_derive_req *req_pl;
+	struct mrvl_cmd_dpa_derive_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), DRAM, DPA_DERIVE_ADDRESS);
+	req_pl = (struct mrvl_cmd_dpa_derive_req *)req->payload;
+	req_pl->is_relative = in->is_relative;
+
+	if (in->is_relative) {
+		req_pl->region = in->region;
+		req_pl->offset = cpu_to_le64(in->offset);
+	} else {
+		req_pl->hpa = cpu_to_le64(in->hpa);
+	}
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_dpa_derive_rsp *)rsp->payload;
+	ret->dpa = le64_to_cpu(rsp_pl->dpa);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_fw_components_version_info(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_fw_components_version_info_rsp *ret)
+{
+	int i, rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_get_fw_components_version_info_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, DRAM, GET_COMPONENTS_VERSION_INFO);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_fw_components_version_info_rsp *)rsp->payload;
+	for (i = 0; i < ARRAY_SIZE(ret->component_info); i++) {
+		memcpy(ret->component_info[i].fw_version_string,
+		       rsp_pl->component_info[i].fw_version_string,
+		       sizeof(ret->component_info[i].fw_version_string));
+	}
+
+	return rc;
+}
