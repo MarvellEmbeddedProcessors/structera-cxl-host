@@ -20,6 +20,10 @@ enum {
 	#define GET_CORE_STATUS 0x3
 	#define GET_CORE_CUSTOM_DATA 0x4
 	#define LAST_CORE_CMD_STATUS 0x5
+	PAGE = 0xE0,
+	#define GET_CAPABILITIES 0x1
+	#define TRIM_PAGE_RANGES 0x2
+	#define FLUSH_PAGE_RANGES 0x3
 };
 
 #endif // _LIBCXLMI_MRVL_PRIVATE_H

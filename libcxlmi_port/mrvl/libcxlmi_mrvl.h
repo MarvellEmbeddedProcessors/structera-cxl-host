@@ -51,6 +51,18 @@ int mrvl_cmd_get_last_core_command_status(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_last_core_command_status_req *in,
 				    struct mrvl_cmd_last_core_command_status_rsp *ret);
 
+int mrvl_cmd_get_page_capabilities(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_page_capabilities_rsp *ret);
+int mrvl_cmd_trim_page_ranges(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_page_ranges_list_req *in,
+				    struct mrvl_cmd_page_ranges_list_rsp *ret);
+int mrvl_cmd_flush_page_ranges(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_page_ranges_list_req *in,
+				    struct mrvl_cmd_page_ranges_list_rsp *ret);
+
 #ifdef __cplusplus
 }
 #endif

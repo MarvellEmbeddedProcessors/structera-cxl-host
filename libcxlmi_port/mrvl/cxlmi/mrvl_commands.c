@@ -380,3 +380,119 @@ CXLMI_EXPORT int mrvl_cmd_get_last_core_command_status(struct cxlmi_endpoint *ep
 
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_get_page_capabilities(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_page_capabilities_rsp *ret)
+{
+	int rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_get_page_capabilities_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, PAGE, GET_CAPABILITIES);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_page_capabilities_rsp *)rsp->payload;
+	ret->max_trims = le64_to_cpu(rsp_pl->max_trims);
+	ret->max_trim_pages_per_range = le32_to_cpu(rsp_pl->max_trim_pages_per_range);
+	ret->max_trim_page_ranges = le16_to_cpu(rsp_pl->max_trim_page_ranges);
+	ret->trim_buffer_read_index = le32_to_cpu(rsp_pl->trim_buffer_read_index);
+	ret->trim_buffer_write_index = le32_to_cpu(rsp_pl->trim_buffer_write_index);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_trim_page_ranges(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_page_ranges_list_req *in,
+				    struct mrvl_cmd_page_ranges_list_rsp *ret)
+{
+	int i, rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_page_ranges_list_req *req_pl;
+	struct mrvl_cmd_page_ranges_list_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl) + (in->num_ranges * sizeof(struct mrvl_page_range_list));
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, req_sz, PAGE, TRIM_PAGE_RANGES);
+
+	req_pl = (struct mrvl_cmd_page_ranges_list_req *)req->payload;
+	req_pl->num_ranges = cpu_to_le16(in->num_ranges);
+	for (i = 0; i < in->num_ranges; i++) {
+		req_pl->page_range_list[i].page_addr = cpu_to_le64(in->page_range_list[i].page_addr);
+		req_pl->page_range_list[i].opcode = cpu_to_le32(in->page_range_list[i].opcode);
+		req_pl->page_range_list[i].num_pages = cpu_to_le32(in->page_range_list[i].num_pages);
+	}
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_page_ranges_list_rsp *)rsp->payload;
+	ret->trim_buffer_read_index = le32_to_cpu(rsp_pl->trim_buffer_read_index);
+	ret->trim_buffer_write_index = le32_to_cpu(rsp_pl->trim_buffer_write_index);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_flush_page_ranges(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_page_ranges_list_req *in,
+				    struct mrvl_cmd_page_ranges_list_rsp *ret)
+{
+	int i, rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_page_ranges_list_req *req_pl;
+	struct mrvl_cmd_page_ranges_list_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl) + (in->num_ranges * sizeof(struct mrvl_page_range_list));
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, req_sz, PAGE, FLUSH_PAGE_RANGES);
+	req_pl = (struct mrvl_cmd_page_ranges_list_req *)req->payload;
+	req_pl->num_ranges = cpu_to_le16(in->num_ranges);
+	for (i = 0; i < in->num_ranges; i++) {
+		req_pl->page_range_list[i].page_addr = cpu_to_le64(in->page_range_list[i].page_addr);
+		req_pl->page_range_list[i].opcode = cpu_to_le32(in->page_range_list[i].opcode);
+		req_pl->page_range_list[i].num_pages = cpu_to_le32(in->page_range_list[i].num_pages);
+	}
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_page_ranges_list_rsp *)rsp->payload;
+	ret->trim_buffer_read_index = le32_to_cpu(rsp_pl->trim_buffer_read_index);
+	ret->trim_buffer_write_index = le32_to_cpu(rsp_pl->trim_buffer_write_index);
+
+	return rc;
+}

@@ -132,4 +132,35 @@ struct mrvl_cmd_last_core_command_status_rsp
 	uint16_t	ret_val;
 } __attribute__((packed));
 
+/* Get Page Capabilities (opcode E001h) */
+struct mrvl_cmd_get_page_capabilities_rsp
+{
+	uint64_t max_trims;
+	uint32_t max_trim_pages_per_range;
+	uint16_t max_trim_page_ranges;
+	uint16_t rsvd;
+	uint32_t trim_buffer_read_index;
+	uint32_t trim_buffer_write_index;
+} __attribute__((packed));
+
+/* Trim Page Range List (opcode E002h)/Flush Page Range List (opcode E003h)*/
+struct mrvl_page_range_list
+{
+	uint64_t page_addr;
+	uint32_t opcode;
+	uint32_t num_pages;
+} __attribute__((packed));
+
+struct mrvl_cmd_page_ranges_list_req
+{
+	uint16_t num_ranges;
+	struct mrvl_page_range_list page_range_list[];
+} __attribute__((packed));
+
+struct mrvl_cmd_page_ranges_list_rsp
+{
+	uint32_t trim_buffer_read_index;
+	uint32_t trim_buffer_write_index;
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H
