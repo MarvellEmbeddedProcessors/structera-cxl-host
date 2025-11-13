@@ -21,6 +21,17 @@ int mrvl_cmd_get_telemetry_group_subitems(struct cxlmi_endpoint *ep,
                     struct mrvl_cmd_get_telemetry_group_subitems_req *in,
 				    struct mrvl_cmd_get_telemetry_group_subitems_rsp *ret);
 
+int mrvl_cmd_enable_qos_intload_control(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_enable_qos_intload_control_req *in);
+int mrvl_cmd_set_qos_intload_control(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_set_qos_intload_control_req *in);
+int mrvl_cmd_get_qos_devload_control(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_get_qos_devload_control_req *in,
+				    struct mrvl_cmd_get_qos_devload_control_rsp *ret);
+
 #ifdef __cplusplus
 }
 #endif

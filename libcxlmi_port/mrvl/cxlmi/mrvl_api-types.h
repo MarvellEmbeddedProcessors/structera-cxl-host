@@ -48,4 +48,40 @@ struct mrvl_cmd_get_telemetry_group_subitems_rsp
 	uint64_t group_items[];
 } __attribute__((packed));
 
+/* Enable QoS Intload Control (opcode C100h)*/
+struct mrvl_cmd_enable_qos_intload_control_req
+{
+	uint8_t config;
+	uint8_t region;
+	uint8_t override_value[4];
+	uint16_t n_value;
+} __attribute__((packed));
+
+/* Set QoS Intload Control (opcode C101h)*/
+struct mrvl_cmd_set_qos_intload_control_req
+{
+	uint8_t region;
+	uint16_t threshold[3];
+	uint8_t rsvd;
+} __attribute__((packed));
+
+/* Get QoS Devload Control (opcode C102h)*/
+struct mrvl_cmd_get_qos_devload_control_req
+{
+	uint8_t region;
+	uint8_t rsvd[7];
+} __attribute__((packed));
+
+struct mrvl_cmd_get_qos_devload_control_rsp
+{
+	uint16_t    total_drs_devload;
+	uint16_t    total_ndr_devload;
+	uint8_t     avg_drs_devload;
+	uint8_t     avg_ndr_devload;
+	uint16_t    threshold[3];
+	uint16_t    n_value;
+	uint8_t     override_value[4];
+	uint8_t     config;
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

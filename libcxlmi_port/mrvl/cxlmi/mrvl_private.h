@@ -10,6 +10,10 @@ enum {
 	TELEMETRY = 0xC0,
 	#define GET_GRPS_SUBLIST 0x1
 	#define GET_GRP_SUBITEMS 0x2
+	QOS_CONTROL = 0xC1,
+	#define ENABLE_QOS_INTLOAD 0x0
+	#define SET_QOS_INTLOAD 0x1
+	#define GET_QOS_DEVLOAD 0x2
 };
 
 #endif // _LIBCXLMI_MRVL_PRIVATE_H

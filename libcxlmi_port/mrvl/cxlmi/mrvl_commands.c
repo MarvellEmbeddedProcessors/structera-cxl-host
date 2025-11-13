@@ -105,3 +105,111 @@ CXLMI_EXPORT int mrvl_cmd_get_telemetry_group_subitems(struct cxlmi_endpoint *ep
 
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_enable_qos_intload_control(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_enable_qos_intload_control_req *in)
+{
+	int rc, i;
+	ssize_t req_sz;
+	struct mrvl_cmd_enable_qos_intload_control_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), QOS_CONTROL, ENABLE_QOS_INTLOAD);
+
+	req_pl = (struct mrvl_cmd_enable_qos_intload_control_req *)req->payload;
+	req_pl->config = in->config;
+	req_pl->region = in->region;
+	for (i = 0; i < ARRAY_SIZE(req_pl->override_value); i++)
+	{
+		req_pl->override_value[i] = in->override_value[i];
+	}
+	req_pl->n_value = cpu_to_le16(in->n_value);
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_set_qos_intload_control(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_set_qos_intload_control_req *in)
+{
+	int rc, i;
+	ssize_t req_sz;
+	struct mrvl_cmd_set_qos_intload_control_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), QOS_CONTROL, SET_QOS_INTLOAD);
+	req_pl = (struct mrvl_cmd_set_qos_intload_control_req *)req->payload;
+	req_pl->region = in->region;
+	for (i = 0; i < ARRAY_SIZE(req_pl->threshold); i++)
+	{
+		req_pl->threshold[i] = cpu_to_le16(in->threshold[i]);
+	}
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_qos_devload_control(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_get_qos_devload_control_req *in,
+				    struct mrvl_cmd_get_qos_devload_control_rsp *ret)
+{
+	int i, rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_get_qos_devload_control_req *req_pl;
+	struct mrvl_cmd_get_qos_devload_control_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), QOS_CONTROL, GET_QOS_DEVLOAD);
+	req_pl = (struct mrvl_cmd_get_qos_devload_control_req *)req->payload;
+	req_pl->region = in->region;
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_qos_devload_control_rsp *)rsp->payload;
+	ret->total_drs_devload = le16_to_cpu(rsp_pl->total_drs_devload);
+	ret->total_ndr_devload = le16_to_cpu(rsp_pl->total_ndr_devload);
+	ret->avg_drs_devload = rsp_pl->avg_drs_devload;
+	ret->avg_ndr_devload = rsp_pl->avg_ndr_devload;
+	for (i = 0; i < ARRAY_SIZE(ret->threshold); i++)
+	{
+		ret->threshold[i] = le16_to_cpu(rsp_pl->threshold[i]);
+	}
+	ret->n_value = le16_to_cpu(rsp_pl->n_value);
+	for (i = 0; i < ARRAY_SIZE(ret->override_value); i++)
+	{
+		ret->override_value[i] = rsp_pl->override_value[i];
+	}
+	ret->config = rsp_pl->config;
+
+	return rc;
+}
