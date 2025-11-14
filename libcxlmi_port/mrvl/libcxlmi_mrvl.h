@@ -151,6 +151,19 @@ int mrvl_cmd_bootcfg_set_rank_sparing(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_bootcfg_set_rank_sparing_req *in);
 
+int mrvl_cmd_load_subcore_image(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_load_subcore_image_req *in,
+				    struct mrvl_cmd_load_subcore_image_rsp *ret);
+int mrvl_cmd_reset_subcore(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_reset_subcore_req *in,
+				    struct mrvl_cmd_reset_subcore_rsp *ret);
+int mrvl_cmd_get_subcore_status(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_subcore_status_req *in,
+				    struct mrvl_cmd_get_subcore_status_rsp *ret);
+
 #ifdef __cplusplus
 }
 #endif

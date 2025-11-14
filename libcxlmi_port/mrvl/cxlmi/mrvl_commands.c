@@ -1321,3 +1321,114 @@ CXLMI_EXPORT int mrvl_cmd_bootcfg_set_rank_sparing(struct cxlmi_endpoint *ep,
 	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_load_subcore_image(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_load_subcore_image_req *in,
+				    struct mrvl_cmd_load_subcore_image_rsp *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_load_subcore_image_req *req_pl;
+	struct mrvl_cmd_load_subcore_image_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), SUBCORE, LOAD_SUBCORE_IMG);
+	req_pl = (struct mrvl_cmd_load_subcore_image_req *)req->payload;
+	req_pl->img_addr_offset = cpu_to_le64(in->img_addr_offset);
+	req_pl->img_info = cpu_to_le64(in->img_info);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_load_subcore_image_rsp *)rsp->payload;
+	ret->vendor_return_code = le16_to_cpu(rsp_pl->vendor_return_code);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_reset_subcore(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_reset_subcore_req *in,
+				    struct mrvl_cmd_reset_subcore_rsp *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_reset_subcore_req *req_pl;
+	struct mrvl_cmd_reset_subcore_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), SUBCORE, RESET_SUBCORE);
+	req_pl = (struct mrvl_cmd_reset_subcore_req *)req->payload;
+	req_pl->core_mask = in->core_mask;
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_reset_subcore_rsp *)rsp->payload;
+	ret->vendor_return_code = le16_to_cpu(rsp_pl->vendor_return_code);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_subcore_status(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_subcore_status_req *in,
+				    struct mrvl_cmd_get_subcore_status_rsp *ret)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_get_subcore_status_req *req_pl;
+	struct mrvl_cmd_get_subcore_status_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), SUBCORE, GET_SUBCORE_STATUS);
+	req_pl = (struct mrvl_cmd_get_subcore_status_req *)req->payload;
+	req_pl->core_mask = in->core_mask;
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_subcore_status_rsp *)rsp->payload;
+	ret->core_mask = rsp_pl->core_mask;
+	ret->core1_status = rsp_pl->core1_status;
+	ret->core2_status = rsp_pl->core2_status;
+
+	return rc;
+}

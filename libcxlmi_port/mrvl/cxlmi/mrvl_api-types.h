@@ -440,4 +440,42 @@ struct mrvl_cmd_bootcfg_set_rank_sparing_req
 	uint32_t 	mask;
 } __attribute__((packed));
 
+/* Load Subcore Image (opcode F001h) */
+struct mrvl_cmd_load_subcore_image_req
+{
+	uint64_t           	img_addr_offset;
+	uint64_t           	img_info;
+} __attribute__((packed));
+
+struct mrvl_cmd_load_subcore_image_rsp
+{
+	uint16_t vendor_return_code;
+	uint16_t rsvd;
+}__attribute__((packed));
+
+/* Reset Subcore (opcode F002h) */
+struct mrvl_cmd_reset_subcore_req
+{
+	uint8_t		core_mask;
+} __attribute__((packed));
+
+struct mrvl_cmd_reset_subcore_rsp
+{
+	uint16_t vendor_return_code;
+	uint16_t rsvd;
+}__attribute__((packed));
+
+/* Get Subcore Status (opcode F003h) */
+struct mrvl_cmd_get_subcore_status_req
+{
+	uint8_t		core_mask;
+} __attribute__((packed));
+
+struct mrvl_cmd_get_subcore_status_rsp
+{
+	uint8_t		core_mask;
+	uint8_t		core1_status;
+	uint8_t		core2_status;
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

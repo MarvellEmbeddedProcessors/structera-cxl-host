@@ -54,6 +54,10 @@ enum {
 	#define READ_PPR_LOG 0x6
 	#define READ_ADV_TEST_LOG 0x7
 	#define BOOTCFG_SET_RANK_SPARING 0x8
+	SUBCORE = 0xF0,
+	#define LOAD_SUBCORE_IMG 0x1
+	#define RESET_SUBCORE 0x2
+	#define GET_SUBCORE_STATUS 0x3
 };
 
 #endif // _LIBCXLMI_MRVL_PRIVATE_H
