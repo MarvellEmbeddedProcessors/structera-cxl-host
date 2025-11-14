@@ -368,4 +368,76 @@ struct mrvl_cmd_get_debug_traces_rsp
 	uint8_t	 trace_data[];
 } __attribute__((packed));
 
+/* Query Boot Configuration (opcode E600h) */
+struct mrvl_cmd_bootcfg_query_rsp
+{
+	uint32_t 	seq;
+	uint32_t 	adv_test_mask;
+	uint16_t 	ppr_mode;
+	uint16_t 	ppr_flow;
+	uint32_t	rank_sparing_mask;
+} __attribute__((packed));
+
+/* Enable PPR Boot Config (opcode E601h) */
+struct mrvl_cmd_bootcfg_enable_ppr_req
+{
+	uint16_t	mode;
+	uint16_t 	flow;
+} __attribute__((packed));
+
+/* Set Advance Test Boot Config (opcode E602h) */
+struct mrvl_cmd_bootcfg_set_adv_tests_req
+{
+	uint32_t 	mask;
+} __attribute__((packed));
+
+/* Clear Boot Configuration (opcode E603h) */
+struct mrvl_cmd_bootcfg_clear_req
+{
+	uint8_t 	config_type;
+	uint8_t 	rsvd;
+} __attribute__((packed));
+
+/* Get PPR Status (opcode E604h) */
+struct mrvl_cmd_get_ppr_status_rsp
+{
+	uint16_t 	mode;
+	uint16_t 	state;
+	uint16_t 	error_code;
+} __attribute__((packed));
+
+/* Get Advance Test Status (opcode E605h) */
+struct mrvl_cmd_get_adv_test_status_rsp
+{
+	uint16_t 	test_id;
+	uint16_t 	state;
+	uint16_t 	error_code;
+} __attribute__((packed));
+
+/* Read PPR Log (opcode E606h) */
+struct mrvl_cmd_read_ppr_log_rsp
+{
+	uint32_t	total_log_size;
+	uint32_t	log_offset;
+	uint16_t	more_log_data;
+	uint16_t	log_size;
+	uint8_t		log_data[];
+} __attribute__((packed));
+
+/* Read Advance Test Log (opcode E607h) */
+struct mrvl_cmd_read_adv_test_log_rsp
+{
+	uint32_t	total_log_size;
+	uint32_t	log_offset;
+	uint16_t	more_log_data;
+	uint16_t	log_size;
+	uint8_t		log_data[];
+} __attribute__((packed));
+
+/* Set Rank Sparing Boot Config (opcode E608h) */
+struct mrvl_cmd_bootcfg_set_rank_sparing_req
+{
+	uint32_t 	mask;
+} __attribute__((packed));
+
 #endif // _LIBCXLMI_MRVL_API_TYPES_H

@@ -1059,3 +1059,265 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 
 	return rc;
 }
+
+CXLMI_EXPORT int mrvl_cmd_bootcfg_query(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_bootcfg_query_rsp *ret)
+{
+	int rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_bootcfg_query_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, BOOTCFG_QUERY);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_bootcfg_query_rsp *)rsp->payload;
+	ret->seq = le32_to_cpu(rsp_pl->seq);
+	ret->adv_test_mask = le32_to_cpu(rsp_pl->adv_test_mask);
+	ret->ppr_mode = le16_to_cpu(rsp_pl->ppr_mode);
+	ret->ppr_flow = le16_to_cpu(rsp_pl->ppr_flow);
+	ret->rank_sparing_mask = le32_to_cpu(rsp_pl->rank_sparing_mask);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_bootcfg_enable_ppr(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_bootcfg_enable_ppr_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_bootcfg_enable_ppr_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ADV_TEST_PPR, BOOTCFG_ENABLE_PPR);
+
+	req_pl = (struct mrvl_cmd_bootcfg_enable_ppr_req *)req->payload;
+	req_pl->mode = cpu_to_le16(in->mode);
+	req_pl->flow = cpu_to_le16(in->flow);
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_bootcfg_set_adv_tests(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_bootcfg_set_adv_tests_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_bootcfg_set_adv_tests_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ADV_TEST_PPR, BOOTCFG_SET_ADV_TESTS);
+	req_pl = (struct mrvl_cmd_bootcfg_set_adv_tests_req *)req->payload;
+	req_pl->mask = cpu_to_le32(in->mask);
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_bootcfg_clear(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_bootcfg_clear_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_bootcfg_clear_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ADV_TEST_PPR, BOOTCFG_CLEAR);
+	req_pl = (struct mrvl_cmd_bootcfg_clear_req *)req->payload;
+	req_pl->config_type = in->config_type;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_ppr_status(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_ppr_status_rsp *ret)
+{
+	int rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_get_ppr_status_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, GET_PPR_STATUS);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, 0, rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_ppr_status_rsp *)rsp->payload;
+	ret->mode = le16_to_cpu(rsp_pl->mode);
+	ret->state = le16_to_cpu(rsp_pl->state);
+	ret->error_code = le16_to_cpu(rsp_pl->error_code);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_adv_test_status(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_adv_test_status_rsp *ret)
+{
+	int rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_get_adv_test_status_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, GET_ADV_TEST_STATUS);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_adv_test_status_rsp *)rsp->payload;
+	ret->test_id = le16_to_cpu(rsp_pl->test_id);
+	ret->state = le16_to_cpu(rsp_pl->state);
+	ret->error_code = le16_to_cpu(rsp_pl->error_code);
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_read_ppr_log(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_read_ppr_log_rsp *ret,
+					size_t max_log_size)
+{
+	int rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_read_ppr_log_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, READ_PPR_LOG);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_read_ppr_log_rsp *)rsp->payload;
+	ret->total_log_size = le32_to_cpu(rsp_pl->total_log_size);
+	ret->log_offset = le32_to_cpu(rsp_pl->log_offset);
+	ret->more_log_data = le16_to_cpu(rsp_pl->more_log_data);
+	ret->log_size = le16_to_cpu(rsp_pl->log_size);
+
+	if (ret->log_size <= max_log_size)
+	{
+		memcpy(ret->log_data, rsp_pl->log_data, ret->log_size);
+	} else {
+		rc = -1; // invalid log length
+	}
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_read_adv_test_log(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_read_adv_test_log_rsp *ret,
+					size_t max_log_size)
+{
+	int rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_read_adv_test_log_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, READ_ADV_TEST_LOG);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_read_adv_test_log_rsp *)rsp->payload;
+	ret->total_log_size = le32_to_cpu(rsp_pl->total_log_size);
+	ret->log_offset = le32_to_cpu(rsp_pl->log_offset);
+	ret->more_log_data = le16_to_cpu(rsp_pl->more_log_data);
+	ret->log_size = le16_to_cpu(rsp_pl->log_size);
+
+	if (ret->log_size <= max_log_size)
+	{
+		memcpy(ret->log_data, rsp_pl->log_data, ret->log_size);
+	} else {
+		rc = -1; // invalid log length
+	}
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_bootcfg_set_rank_sparing(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+                    struct mrvl_cmd_bootcfg_set_rank_sparing_req *in)
+{
+	int rc;
+	ssize_t req_sz;
+	struct mrvl_cmd_bootcfg_set_rank_sparing_req *req_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	struct cxlmi_cci_msg rsp;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ADV_TEST_PPR, BOOTCFG_SET_RANK_SPARING);
+	req_pl = (struct mrvl_cmd_bootcfg_set_rank_sparing_req *)req->payload;
+	req_pl->mask = cpu_to_le32(in->mask);
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
+	return rc;
+}
