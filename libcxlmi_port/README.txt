@@ -8,7 +8,7 @@
     `cp -r <path_to>/libcxlmi_port/mrvl <path_to>/libcxlmi/mrvl
     NOTE: Do not create a symbolic link, as this will break the build.
 4. Enter the libcxlmi repository and set the build up:
-    `meson setup build`
+    `meson setup build -Dvendor=mrvl`
     This will create a `build/` subdirectory inside `libcxlmi`.
 5. Enter the `build/` directory and compile the code:
     `meson compile`
