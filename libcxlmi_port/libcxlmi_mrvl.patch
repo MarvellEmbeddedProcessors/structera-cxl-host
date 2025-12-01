@@ -1,28 +1,26 @@
 diff --git a/meson.build b/meson.build
-index 0918672..856a05f 100644
+index 4edfebe..8334f94 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -208,4 +208,10 @@ if meson.version().version_compare('>=0.53.0')
  endif
  
  mode = ['rw-r--r--', 0, 0]
--install_headers('src/libcxlmi.h', install_mode: mode)
 +
 +vendor = get_option('vendor')
 +if vendor != ''
 +    subdir(vendor)
 +endif
 +
-+install_headers('src/libcxlmi.h', install_mode: mode)
-\ No newline at end of file
+ install_headers('src/libcxlmi.h', install_mode: mode)
 diff --git a/meson_options.txt b/meson_options.txt
-index ad8f759..94f340f 100644
+index d41c33d..150b80d 100644
 --- a/meson_options.txt
 +++ b/meson_options.txt
 @@ -4,3 +4,5 @@ option('mctpd', type: 'string', value: '', description: 'MCTP daemon type (openb
  option('tests', type : 'boolean', value : true, description : 'build tests')
- option('python', type : 'feature', value : 'disabled', description : 'Python bindings')
  option('cxl2_0_mode', type : 'feature', value : 'disabled', description : 'enable CXL 2.0 compatibility mode')
+ option('python', type : 'feature', value : 'disabled', description : 'Python bindings')
 +
 +option('vendor', type : 'string', description : 'vendor-specific CXL command support')
 \ No newline at end of file
