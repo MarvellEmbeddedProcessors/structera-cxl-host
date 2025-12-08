@@ -21,7 +21,7 @@ CXLMI_EXPORT int mrvl_cmd_get_telemetry_groups_sublist(struct cxlmi_endpoint *ep
 				    struct mrvl_cmd_get_telemetry_groups_sublist_rsp *ret)
 {
 	int i, rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, rsp_sz_min, rsp_sz;
 	struct mrvl_cmd_get_telemetry_groups_sublist_req *req_pl;
 	struct mrvl_cmd_get_telemetry_groups_sublist_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -37,12 +37,14 @@ CXLMI_EXPORT int mrvl_cmd_get_telemetry_groups_sublist(struct cxlmi_endpoint *ep
 	req_pl->start_idx = cpu_to_le16(in->start_idx);
 	req_pl->max_num_entries = cpu_to_le16(in->max_num_entries);
 
-	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + (req_pl->max_num_entries * sizeof(rsp_pl->group_entries[0]));
+
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 

@@ -27,7 +27,7 @@ struct mrvl_cmd_get_telemetry_groups_sublist_rsp
 		uint16_t group_id;
 		uint16_t group_version;
 		uint32_t num_items;
-	} group_entries[14]; // total number of telemetry groups
+	} group_entries[];
 } __attribute__((packed));
 
 /* Get Telemetry Groups Subitems (opcode C002h)*/
