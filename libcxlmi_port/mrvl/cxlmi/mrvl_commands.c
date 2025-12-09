@@ -69,7 +69,7 @@ CXLMI_EXPORT int mrvl_cmd_get_telemetry_group_subitems(struct cxlmi_endpoint *ep
 				    struct mrvl_cmd_get_telemetry_group_subitems_rsp *ret)
 {
 	int i, rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_telemetry_group_subitems_req *req_pl;
 	struct mrvl_cmd_get_telemetry_group_subitems_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -86,12 +86,13 @@ CXLMI_EXPORT int mrvl_cmd_get_telemetry_group_subitems(struct cxlmi_endpoint *ep
 	req_pl->start_id = cpu_to_le16(in->start_id);
 	req_pl->max_items = cpu_to_le16(in->max_items);
 
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + (in->max_items * sizeof(uint64_t));
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
@@ -315,19 +316,20 @@ CXLMI_EXPORT int mrvl_cmd_get_core_custom_data(struct cxlmi_endpoint *ep,
 				    size_t max_data_len)
 {
 	int rc;
-	ssize_t rsp_sz;
+	ssize_t rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_core_custom_data_rsp *rsp_pl;
 	struct cxlmi_cci_msg req;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
 	arm_cci_request(ep, &req, 0, CORE_MGMT, GET_CORE_CUSTOM_DATA);
 
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_data_len;
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
@@ -766,7 +768,7 @@ CXLMI_EXPORT int mrvl_cmd_get_component_logs(struct cxlmi_endpoint *ep,
 				    size_t max_log_size)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_component_logs_req *req_pl;
 	struct mrvl_cmd_get_component_logs_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -782,12 +784,13 @@ CXLMI_EXPORT int mrvl_cmd_get_component_logs(struct cxlmi_endpoint *ep,
 	req_pl = (struct mrvl_cmd_get_component_logs_req *)req->payload;
 	req_pl->component_id = in->component_id;
 
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
@@ -929,13 +932,13 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_config(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_get_debug_config_rsp *ret)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_debug_config_req *req_pl;
 	struct mrvl_cmd_get_debug_config_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	req_sz = sizeof(*req) + sizeof(*req_pl) + (in->payload_length > 0 ? in->payload_length : 0);
+	req_sz = sizeof(*req) + sizeof(*req_pl) + in->payload_length;
 	req = calloc(1, req_sz);
 	if (!req)
 		return -1;
@@ -951,11 +954,12 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_config(struct cxlmi_endpoint *ep,
 	}
 
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz_min = sizeof(*rsp) + sizeof(rsp_pl->ltssm_state); // smallest size in union
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
@@ -1018,7 +1022,7 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 				    size_t max_data_size)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_debug_traces_req *req_pl;
 	struct mrvl_cmd_get_debug_traces_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -1035,12 +1039,13 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 	req_pl->module_id = cpu_to_le16(in->module_id);
 	req_pl->trace_offset = cpu_to_le16(in->trace_offset);
 
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_data_size;
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
@@ -1231,19 +1236,20 @@ CXLMI_EXPORT int mrvl_cmd_read_ppr_log(struct cxlmi_endpoint *ep,
 					size_t max_log_size)
 {
 	int rc;
-	ssize_t rsp_sz;
+	ssize_t rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_read_ppr_log_rsp *rsp_pl;
 	struct cxlmi_cci_msg req;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
 	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, READ_PPR_LOG);
 
-	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
@@ -1269,19 +1275,20 @@ CXLMI_EXPORT int mrvl_cmd_read_adv_test_log(struct cxlmi_endpoint *ep,
 					size_t max_log_size)
 {
 	int rc;
-	ssize_t rsp_sz;
+	ssize_t rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_read_adv_test_log_rsp *rsp_pl;
 	struct cxlmi_cci_msg req;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
 	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, READ_ADV_TEST_LOG);
 
-	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
