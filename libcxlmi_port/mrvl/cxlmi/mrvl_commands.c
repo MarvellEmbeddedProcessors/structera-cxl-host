@@ -336,7 +336,7 @@ CXLMI_EXPORT int mrvl_cmd_get_core_custom_data(struct cxlmi_endpoint *ep,
 	rsp_pl = (struct mrvl_cmd_get_core_custom_data_rsp *)rsp->payload;
 	ret->custom_data_len = le32_to_cpu(rsp_pl->custom_data_len);
 
-	if (ret->custom_data_len > 0 && ret->custom_data_len <= max_data_len) {
+	if (ret->custom_data_len <= max_data_len) {
 		memcpy(ret->custom_data, rsp_pl->custom_data, ret->custom_data_len);
 	} else {
 		/* invalid data length */
@@ -797,11 +797,11 @@ CXLMI_EXPORT int mrvl_cmd_get_component_logs(struct cxlmi_endpoint *ep,
 	rsp_pl = (struct mrvl_cmd_get_component_logs_rsp *)rsp->payload;
 	ret->log_size = le16_to_cpu(rsp_pl->log_size);
 
-	if (ret->log_size > 0 && ret->log_size <= max_log_size)
+	if (ret->log_size <= max_log_size)
 	{
 		memcpy(ret->data, rsp_pl->data, ret->log_size);
 	}
-	else if (ret->log_size > max_log_size)
+	else
 	{
 		rc = -1; // invalid log length
 	}
@@ -948,10 +948,7 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_config(struct cxlmi_endpoint *ep,
 	req_pl = (struct mrvl_cmd_get_debug_config_req *)req->payload;
 	req_pl->config_id = cpu_to_le16(in->config_id);
 	req_pl->payload_length = cpu_to_le16(in->payload_length);
-	
-	if (in->payload_length > 0) {
-		memcpy(req_pl->data, in->data, in->payload_length);
-	}
+	memcpy(req_pl->data, in->data, in->payload_length);
 
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp_sz_min = sizeof(*rsp) + sizeof(rsp_pl->ltssm_state); // smallest size in union
@@ -1005,11 +1002,7 @@ CXLMI_EXPORT int mrvl_cmd_set_debug_config(struct cxlmi_endpoint *ep,
 	req_pl = (struct mrvl_cmd_set_debug_config_req *)req->payload;
 	req_pl->config_id = cpu_to_le16(in->config_id);
 	req_pl->payload_length = cpu_to_le16(in->payload_length);
-	
-	// TODO: support individual struct members
-	if (in->payload_length > 0) {
-		memcpy(req_pl->data, in->data, in->payload_length);
-	}
+	memcpy(req_pl->data, in->data, in->payload_length);
 
 	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
 	return rc;
@@ -1055,11 +1048,11 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 	ret->trace_size = le16_to_cpu(rsp_pl->trace_size);
 	ret->more_data = rsp_pl->more_data;
 
-	if (ret->trace_size > 0 && ret->trace_size <= max_data_size)
+	if (ret->trace_size <= max_data_size)
 	{
 		memcpy(ret->trace_data, rsp_pl->trace_data, ret->trace_size);
 	}
-	else if (ret->trace_size > max_data_size)
+	else
 	{
 		rc = -1; // invalid data length
 	}
