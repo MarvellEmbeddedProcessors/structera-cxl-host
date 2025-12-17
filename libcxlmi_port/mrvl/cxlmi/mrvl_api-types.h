@@ -346,7 +346,7 @@ struct mrvl_cmd_get_debug_config_rsp
 struct mrvl_cmd_set_debug_config_req
 {
 	uint16_t	config_id;
-	uint16_t	payload_len;
+	uint16_t	payload_length;
 	uint8_t		rsvd[4];
 	uint8_t		data[];
 } __attribute__((packed));

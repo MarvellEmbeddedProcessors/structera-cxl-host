@@ -995,7 +995,7 @@ CXLMI_EXPORT int mrvl_cmd_set_debug_config(struct cxlmi_endpoint *ep,
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	struct cxlmi_cci_msg rsp;
 
-	req_sz = sizeof(*req) + sizeof(*req_pl) + in->payload_len;
+	req_sz = sizeof(*req) + sizeof(*req_pl) + in->payload_length;
 	req = calloc(1, req_sz);
 	if (!req)
 		return -1;
@@ -1004,11 +1004,11 @@ CXLMI_EXPORT int mrvl_cmd_set_debug_config(struct cxlmi_endpoint *ep,
 
 	req_pl = (struct mrvl_cmd_set_debug_config_req *)req->payload;
 	req_pl->config_id = cpu_to_le16(in->config_id);
-	req_pl->payload_len = cpu_to_le16(in->payload_len);
+	req_pl->payload_length = cpu_to_le16(in->payload_length);
 	
 	// TODO: support individual struct members
-	if (in->payload_len > 0) {
-		memcpy(req_pl->data, in->data, in->payload_len);
+	if (in->payload_length > 0) {
+		memcpy(req_pl->data, in->data, in->payload_length);
 	}
 
 	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
