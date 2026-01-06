@@ -632,7 +632,7 @@ CXLMI_EXPORT int mrvl_cmd_get_dimm_spd_data(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_get_dimm_spd_data_rsp *ret)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_dimm_spd_data_req *req_pl;
 	struct mrvl_cmd_get_dimm_spd_data_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -648,12 +648,13 @@ CXLMI_EXPORT int mrvl_cmd_get_dimm_spd_data(struct cxlmi_endpoint *ep,
 	req_pl = (struct mrvl_cmd_get_dimm_spd_data_req *)req->payload;
 	req_pl->dimm_id = in->dimm_id;
 
+	rsp_sz_min = sizeof(*rsp); // minimum size corresponds to no data
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
