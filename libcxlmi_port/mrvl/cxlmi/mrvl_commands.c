@@ -422,19 +422,19 @@ CXLMI_EXPORT int mrvl_cmd_trim_page_ranges(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_page_ranges_list_rsp *ret)
 {
 	int i, rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, req_pl_sz, rsp_sz;
 	struct mrvl_cmd_page_ranges_list_req *req_pl;
 	struct mrvl_cmd_page_ranges_list_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	req_sz = sizeof(*req) + sizeof(*req_pl) + (in->num_ranges * sizeof(struct mrvl_page_range_list));
+	req_pl_sz = sizeof(*req_pl) + (in->num_ranges * sizeof(struct mrvl_page_range_list));
+	req_sz = sizeof(*req) + req_pl_sz;
 	req = calloc(1, req_sz);
 	if (!req)
 		return -1;
 
-	arm_cci_request(ep, req, req_sz, PAGE, TRIM_PAGE_RANGES);
-
+	arm_cci_request(ep, req, req_pl_sz, PAGE, TRIM_PAGE_RANGES);
 	req_pl = (struct mrvl_cmd_page_ranges_list_req *)req->payload;
 	req_pl->num_ranges = cpu_to_le16(in->num_ranges);
 	for (i = 0; i < in->num_ranges; i++) {
@@ -465,18 +465,19 @@ CXLMI_EXPORT int mrvl_cmd_flush_page_ranges(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_page_ranges_list_rsp *ret)
 {
 	int i, rc;
-	ssize_t req_sz, rsp_sz;
+	ssize_t req_sz, req_pl_sz, rsp_sz;
 	struct mrvl_cmd_page_ranges_list_req *req_pl;
 	struct mrvl_cmd_page_ranges_list_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	req_sz = sizeof(*req) + sizeof(*req_pl) + (in->num_ranges * sizeof(struct mrvl_page_range_list));
+	req_pl_sz = sizeof(*req_pl) + (in->num_ranges * sizeof(struct mrvl_page_range_list));
+	req_sz = sizeof(*req) + req_pl_sz;
 	req = calloc(1, req_sz);
 	if (!req)
 		return -1;
 
-	arm_cci_request(ep, req, req_sz, PAGE, FLUSH_PAGE_RANGES);
+	arm_cci_request(ep, req, req_pl_sz, PAGE, FLUSH_PAGE_RANGES);
 	req_pl = (struct mrvl_cmd_page_ranges_list_req *)req->payload;
 	req_pl->num_ranges = cpu_to_le16(in->num_ranges);
 	for (i = 0; i < in->num_ranges; i++) {
@@ -511,7 +512,7 @@ CXLMI_EXPORT int mrvl_cmd_get_compression_config(struct cxlmi_endpoint *ep,
 	struct cxlmi_cci_msg req;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	arm_cci_request(ep, &(req), 0, CDB, GET_COMPRESSION_CONFIG);
+	arm_cci_request(ep, &req, 0, CDB, GET_COMPRESSION_CONFIG);
 
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp = calloc(1, rsp_sz);
@@ -933,19 +934,19 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_config(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_get_debug_config_rsp *ret)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz, rsp_sz_min;
+	ssize_t req_sz, req_pl_sz, rsp_sz, rsp_sz_min;
 	struct mrvl_cmd_get_debug_config_req *req_pl;
 	struct mrvl_cmd_get_debug_config_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	req_sz = sizeof(*req) + sizeof(*req_pl) + in->payload_length;
+	req_pl_sz = sizeof(*req_pl) + in->payload_length;
+	req_sz = sizeof(*req) + req_pl_sz;
 	req = calloc(1, req_sz);
 	if (!req)
 		return -1;
 
-	arm_cci_request(ep, req, sizeof(*req_pl) + in->payload_length, DEBUG, GET_DEBUG_CONFIG);
-
+	arm_cci_request(ep, req, req_pl_sz, DEBUG, GET_DEBUG_CONFIG);
 	req_pl = (struct mrvl_cmd_get_debug_config_req *)req->payload;
 	req_pl->config_id = cpu_to_le16(in->config_id);
 	req_pl->payload_length = cpu_to_le16(in->payload_length);
@@ -988,17 +989,18 @@ CXLMI_EXPORT int mrvl_cmd_set_debug_config(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_set_debug_config_req *in)
 {
 	int rc;
-	ssize_t req_sz;
+	ssize_t req_sz, req_pl_sz;
 	struct mrvl_cmd_set_debug_config_req *req_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	struct cxlmi_cci_msg rsp;
 
-	req_sz = sizeof(*req) + sizeof(*req_pl) + in->payload_length;
+	req_pl_sz = sizeof(*req_pl) + in->payload_length;
+	req_sz = sizeof(*req) + req_pl_sz;
 	req = calloc(1, req_sz);
 	if (!req)
 		return -1;
 
-	arm_cci_request(ep, req, req_sz, DEBUG, SET_DEBUG_CONFIG);
+	arm_cci_request(ep, req, req_pl_sz, DEBUG, SET_DEBUG_CONFIG);
 
 	req_pl = (struct mrvl_cmd_set_debug_config_req *)req->payload;
 	req_pl->config_id = cpu_to_le16(in->config_id);
@@ -1027,7 +1029,7 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 	if (!req)
 		return -1;
 
-	arm_cci_request(ep, req, req_sz, DEBUG, GET_DEBUG_TRACES);
+	arm_cci_request(ep, req, sizeof(*req_pl), DEBUG, GET_DEBUG_TRACES);
 
 	req_pl = (struct mrvl_cmd_get_debug_traces_req *)req->payload;
 	req_pl->module_id = cpu_to_le16(in->module_id);
