@@ -530,6 +530,9 @@ CXLMI_EXPORT int mrvl_cmd_get_compression_config(struct cxlmi_endpoint *ep,
 		ret->cdb_config[i].comp_ratio_threshold = rsp_pl->cdb_config[i].comp_ratio_threshold;
 		ret->cdb_config[i].free_list_low_threshold = le32_to_cpu(rsp_pl->cdb_config[i].free_list_low_threshold);
 		ret->cdb_config[i].free_list_high_threshold = le32_to_cpu(rsp_pl->cdb_config[i].free_list_high_threshold);
+		ret->cdb_config[i].base_mdps_1 = rsp_pl->cdb_config[i].base_mdps_1;
+		ret->cdb_config[i].effective_mdps_1 = rsp_pl->cdb_config[i].effective_mdps_1;
+		ret->cdb_config[i].lru_cbusy_config = le16_to_cpu(rsp_pl->cdb_config[i].lru_cbusy_config);
 	}
 	ret->ipg_size = rsp_pl->ipg_size;
 	ret->idc_size = le16_to_cpu(rsp_pl->idc_size);
@@ -559,6 +562,8 @@ CXLMI_EXPORT int mrvl_cmd_set_compression_config(struct cxlmi_endpoint *ep,
 	req_pl->comp_ratio_threshold = in->comp_ratio_threshold;
 	req_pl->free_list_low_threshold = cpu_to_le32(in->free_list_low_threshold);
 	req_pl->free_list_high_threshold = cpu_to_le32(in->free_list_high_threshold);
+	req_pl->base_mdps_1 = in->base_mdps_1;
+	req_pl->flags = in->flags;
 
 	rc = send_cmd_cci(ep, ti, req, req_sz, &rsp, sizeof(rsp), sizeof(rsp));
 	return rc;

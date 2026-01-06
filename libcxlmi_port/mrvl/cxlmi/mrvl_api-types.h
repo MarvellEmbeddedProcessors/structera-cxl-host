@@ -171,7 +171,10 @@ struct mrvl_cmd_get_compression_config_rsp
 		uint8_t     comp_ratio_threshold;
 		uint32_t    free_list_low_threshold;
 		uint32_t    free_list_high_threshold;
-		uint8_t     rsvd[6];
+		uint8_t	    base_mdps_1;
+		uint8_t	    effective_mdps_1;
+		uint16_t    lru_cbusy_config;
+		uint8_t     rsvd[2];
 	} cdb_config[4];
 	uint8_t		     ipg_size;
 	uint16_t	     idc_size;
@@ -184,7 +187,9 @@ struct mrvl_cmd_set_compression_config_req
 	uint8_t     comp_ratio_threshold;
 	uint32_t    free_list_low_threshold;
 	uint32_t    free_list_high_threshold;
-	uint8_t     rsvd[6];
+	uint8_t	    base_mdps_1;
+	uint8_t	    flags;
+	uint8_t     rsvd[4];
 } __attribute__((packed));
 
 /* DRAM Decode Address (opcode E200h) */
