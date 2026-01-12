@@ -1,3 +1,10 @@
+# Copyright (c) 2026 Marvell. All rights reserved.
+# Unless otherwise expressly stated, this source code is licensed
+# pursuant to the Marvell Limited Use License Agreement (LULA):
+# https://www.marvell.com/agreement.html
+# SPDX-License-Identifier: LicenseRef-Proprietary-Marvell
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
 inc_mrvl = include_directories('.', 'cxlmi')
 
 sources_mrvl = [ 

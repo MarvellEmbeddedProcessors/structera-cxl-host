@@ -1,0 +1,28 @@
+SPDX-License-Identifier: LicenseRef-Proprietary-Marvell
+
+License Name:
+Marvell Proprietary License (Limited Use License Agreement – LULA)
+
+Canonical License URL:
+https://www.marvell.com/agreement.html
+
+Copyright Notice:
+
+Unless otherwise expressly stated, all source code identified by
+SPDX-License-Identifier: LicenseRef-Proprietary-Marvell is copyrighted
+by Marvell.
+
+LicenseRef Definition:
+
+The SPDX custom license identifier "LicenseRef-Proprietary-Marvell " is used to
+designate source code and related materials that are governed exclusively by
+Marvell’s Limited Use License Agreement (“LULA”) available at the Canonical
+License URL above.
+
+Use of LicenseRef-Proprietary-Marvell indicates that:
+Rights to use, copy, modify, distribute, or disclose the source code are
+strictly limited by the terms of the Marvell LULA.
+
+This file defines the meaning of the SPDX LicenseRef for compliance, audit,
+and SBOM purposes. The controlling legal terms are those published by
+Marvell at the Canonical License URL, as may be updated from time to time.
