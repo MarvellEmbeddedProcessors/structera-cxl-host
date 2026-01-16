@@ -83,7 +83,7 @@ int mrvl_cmd_get_dimm_spd_data(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_get_dimm_spd_data_req *in,
 				    struct mrvl_cmd_get_dimm_spd_data_rsp *ret);
-int mrvl_cmd_dpa_derive_address(struct cxlmi_endpoint *ep,
+int mrvl_cmd_dpa_derive(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_dpa_derive_req *in,
 				    struct mrvl_cmd_dpa_derive_rsp *ret);
