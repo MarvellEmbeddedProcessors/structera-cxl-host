@@ -90,6 +90,16 @@ int mrvl_cmd_dpa_derive(struct cxlmi_endpoint *ep,
 int mrvl_cmd_get_fw_components_version_info(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_get_fw_components_version_info_rsp *ret);
+int mrvl_cmd_get_version_info(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_version_info_req *in,
+				    struct mrvl_cmd_get_version_info_rsp *ret,
+					size_t max_log_size);
+int mrvl_cmd_get_dtb_version_info(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_dtb_version_info_req *in,
+				    struct mrvl_cmd_get_dtb_version_info_rsp *ret,
+					size_t max_log_size);
 
 int mrvl_cmd_set_log_level(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,

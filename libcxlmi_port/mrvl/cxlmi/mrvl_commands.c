@@ -748,6 +748,105 @@ CXLMI_EXPORT int mrvl_cmd_get_fw_components_version_info(struct cxlmi_endpoint *
 	return rc;
 }
 
+CXLMI_EXPORT int mrvl_cmd_get_version_info(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_version_info_req *in,
+				    struct mrvl_cmd_get_version_info_rsp *ret,
+					size_t max_log_size)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
+	struct mrvl_cmd_get_version_info_req *req_pl;
+	struct mrvl_cmd_get_version_info_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), DRAM, GET_VERSION_INFO);
+	req_pl = (struct mrvl_cmd_get_version_info_req *)req->payload;
+	req_pl->offset = cpu_to_le16(in->offset);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_version_info_rsp *)rsp->payload;
+	ret->total_log_size = le16_to_cpu(rsp_pl->total_log_size);
+	ret->current_log_size = le16_to_cpu(rsp_pl->current_log_size);
+	ret->current_offset = le16_to_cpu(rsp_pl->current_offset);
+	ret->more_data = le16_to_cpu(rsp_pl->more_data);
+	if (ret->current_log_size <= max_log_size)
+	{
+		memcpy(ret->data, rsp_pl->data, ret->current_log_size);
+	}
+	else
+	{
+		rc = -1; // invalid log length
+	}
+
+	return rc;
+}
+
+CXLMI_EXPORT int mrvl_cmd_get_dtb_version_info(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_dtb_version_info_req *in,
+				    struct mrvl_cmd_get_dtb_version_info_rsp *ret,
+					size_t max_log_size)
+{
+	int rc;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
+	struct mrvl_cmd_get_dtb_version_info_req *req_pl;
+	struct mrvl_cmd_get_dtb_version_info_rsp *rsp_pl;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), DRAM, GET_DTB_VERSION_INFO);
+	req_pl = (struct mrvl_cmd_get_dtb_version_info_req *)req->payload;
+	req_pl->offset = cpu_to_le16(in->offset);
+	req_pl->dtb_type = in->dtb_type;
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_dtb_version_info_rsp *)rsp->payload;
+	ret->total_log_size = le32_to_cpu(rsp_pl->total_log_size);
+	ret->current_log_size = le16_to_cpu(rsp_pl->current_log_size);
+	ret->current_offset = le16_to_cpu(rsp_pl->current_offset);
+	ret->more_data = le16_to_cpu(rsp_pl->more_data);
+	if (ret->current_log_size <= max_log_size)
+	{
+		memcpy(ret->data, rsp_pl->data, ret->current_log_size);
+	}
+	else
+	{
+		rc = -1; // invalid log length
+	}
+
+	return rc;
+}
+
 CXLMI_EXPORT int mrvl_cmd_set_log_level(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_set_log_level_req *in)

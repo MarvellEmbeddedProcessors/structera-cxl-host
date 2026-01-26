@@ -259,6 +259,39 @@ struct mrvl_cmd_get_fw_components_version_info_rsp {
 	} component_info[8]; // number of components in firmware
 } __attribute__((packed));
 
+/* Get Version Information (opcode E204h) */
+struct mrvl_cmd_get_version_info_req
+{
+	uint16_t    offset;
+} __attribute__((packed));
+
+struct mrvl_cmd_get_version_info_rsp
+{
+	uint16_t    total_log_size;
+	uint16_t    current_log_size;
+	uint16_t    current_offset;
+	uint16_t    more_data;
+	uint8_t     data[];
+} __attribute__((packed));
+
+/* Get DTB Version Information (opcode E205h) */
+struct mrvl_cmd_get_dtb_version_info_req
+{
+	uint16_t    offset;
+	uint8_t     dtb_type;
+	uint8_t     rsvd;
+} __attribute__((packed));
+
+struct mrvl_cmd_get_dtb_version_info_rsp
+{
+	uint32_t    total_log_size;
+	uint16_t    current_log_size;
+	uint16_t    current_offset;
+	uint16_t    more_data;
+	uint16_t    rsvd;
+	uint8_t     data[];
+} __attribute__((packed));
+
 /* Set Log Level (opcode E300h) */
 struct mrvl_cmd_set_log_level_req
 {
