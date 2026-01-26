@@ -421,6 +421,19 @@ struct mrvl_cmd_get_debug_traces_rsp
 	uint8_t	 trace_data[];
 } __attribute__((packed));
 
+/* Get DPA Decode Parameters (opcode E504h) */
+struct mrvl_cmd_get_dpa_decode_parameters_rsp
+{
+	struct __attribute__((packed)) {
+		uint64_t sam_cfg_reg;
+		#define MRVL_SAM_HASH_BLOCK_COUNT 18
+		uint64_t sam_hash[MRVL_SAM_HASH_BLOCK_COUNT];
+		uint64_t sam_inverse_hash[MRVL_SAM_HASH_BLOCK_COUNT];
+	} sam_cfg;
+	#define MRVL_DSS_ADDR_MAP_VALUES 12
+	uint32_t dss_addr_map[MRVL_DSS_ADDR_MAP_VALUES];
+} __attribute__((packed));
+
 /* Query Boot Configuration (opcode E600h) */
 struct mrvl_cmd_bootcfg_query_rsp
 {

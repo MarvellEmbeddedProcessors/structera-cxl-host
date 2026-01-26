@@ -51,6 +51,7 @@ enum {
 	#define GET_DEBUG_CONFIG 0x1
 	#define SET_DEBUG_CONFIG 0x2
 	#define GET_DEBUG_TRACES 0x3
+	#define GET_DPA_DECODE_PARAMS 0x4
 	ADV_TEST_PPR = 0xE6,
 	#define BOOTCFG_QUERY 0x0
 	#define BOOTCFG_ENABLE_PPR 0x1

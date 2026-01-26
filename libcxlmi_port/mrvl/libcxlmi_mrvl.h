@@ -138,6 +138,9 @@ int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_get_debug_traces_req *in,
 				    struct mrvl_cmd_get_debug_traces_rsp *ret,
 				    size_t max_data_size);
+int mrvl_cmd_get_dpa_decode_parameters(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_dpa_decode_parameters_rsp *ret);
 
 int mrvl_cmd_bootcfg_query(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,

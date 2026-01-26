@@ -1204,6 +1204,42 @@ CXLMI_EXPORT int mrvl_cmd_get_debug_traces(struct cxlmi_endpoint *ep,
 	return rc;
 }
 
+int mrvl_cmd_get_dpa_decode_parameters(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_dpa_decode_parameters_rsp *ret)
+{
+	int i, rc;
+	ssize_t rsp_sz;
+	struct mrvl_cmd_get_dpa_decode_parameters_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, DEBUG, GET_DPA_DECODE_PARAMS);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_dpa_decode_parameters_rsp *)rsp->payload;
+	ret->sam_cfg.sam_cfg_reg = le64_to_cpu(rsp_pl->sam_cfg.sam_cfg_reg);
+	for (i = 0; i < ARRAY_SIZE(ret->sam_cfg.sam_hash); i++) {
+		ret->sam_cfg.sam_hash[i] = le64_to_cpu(rsp_pl->sam_cfg.sam_hash[i]);
+	}
+	for (i = 0; i < ARRAY_SIZE(ret->sam_cfg.sam_inverse_hash); i++) {
+		ret->sam_cfg.sam_inverse_hash[i] = le64_to_cpu(rsp_pl->sam_cfg.sam_inverse_hash[i]);
+	}
+	for (i = 0; i < ARRAY_SIZE(ret->dss_addr_map); i++) {
+		ret->dss_addr_map[i] = le32_to_cpu(rsp_pl->dss_addr_map[i]);
+	}
+
+	return rc;
+}
+
 CXLMI_EXPORT int mrvl_cmd_bootcfg_query(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_bootcfg_query_rsp *ret)
