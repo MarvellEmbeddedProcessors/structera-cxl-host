@@ -980,6 +980,39 @@ CXLMI_EXPORT int mrvl_cmd_get_log_level(struct cxlmi_endpoint *ep,
 	return rc;
 }
 
+CXLMI_EXPORT int mrvl_cmd_get_keep_alive_counters(struct cxlmi_endpoint *ep,
+				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_get_keep_alive_counters_rsp *ret)
+{
+	int i, rc;
+	ssize_t rsp_sz, rsp_sz_min;
+	struct mrvl_cmd_get_keep_alive_counters_rsp *rsp_pl;
+	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
+
+	arm_cci_request(ep, &req, 0, LOGGING, GET_KEEP_ALIVE);
+
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
+	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl) - sizeof(rsp_pl->counters); // command length can be variable
+	rsp = calloc(1, rsp_sz);
+	if (!rsp)
+		return -1;
+
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz_min);
+	if (rc)
+		return rc;
+
+	rsp_pl = (struct mrvl_cmd_get_keep_alive_counters_rsp *)rsp->payload;
+	ret->num_counters = rsp_pl->num_counters;
+	for (i = 0; i < ret->num_counters; i++)
+	{
+		ret->counters[i].counter_id = rsp_pl->counters[i].counter_id;
+		ret->counters[i].counter_value = le64_to_cpu(rsp_pl->counters[i].counter_value);
+	}
+
+	return rc;
+}
+
 CXLMI_EXPORT int mrvl_cmd_inject_memory_error(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_inject_memory_error_req *in)

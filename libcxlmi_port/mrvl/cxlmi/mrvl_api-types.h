@@ -338,6 +338,17 @@ struct mrvl_cmd_get_log_level_rsp
 	} modules[MRVL_FW_LOG_MODULE_COUNT];
 } __attribute__((packed));
 
+/* Get Keep Alive Counters (opcode E304h) */
+struct mrvl_cmd_get_keep_alive_counters_rsp
+{
+	uint8_t		num_counters;
+	#define MRVL_KEEP_ALIVE_COUNTER_COUNT 5
+	struct __attribute__((packed)) {
+		uint8_t         counter_id;
+		uint64_t        counter_value;
+	} counters[MRVL_KEEP_ALIVE_COUNTER_COUNT];
+} __attribute__((packed));
+
 /* Inject Memory Error (opcode E400h) */
 struct mrvl_cmd_inject_memory_error_req
 {
