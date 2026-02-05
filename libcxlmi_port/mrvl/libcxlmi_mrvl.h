@@ -162,8 +162,9 @@ int mrvl_cmd_get_adv_test_status(struct cxlmi_endpoint *ep,
 				    struct mrvl_cmd_get_adv_test_status_rsp *ret);
 int mrvl_cmd_read_ppr_log(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
+					struct mrvl_cmd_read_ppr_log_req *in,
 				    struct mrvl_cmd_read_ppr_log_rsp *ret,
-					size_t max_log_size);
+					size_t max_records);
 int mrvl_cmd_read_adv_test_log(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_read_adv_test_log_rsp *ret,

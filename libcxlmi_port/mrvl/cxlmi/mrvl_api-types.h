@@ -482,13 +482,16 @@ struct mrvl_cmd_get_adv_test_status_rsp
 } __attribute__((packed));
 
 /* Read PPR Log (opcode E606h) */
+struct mrvl_cmd_read_ppr_log_req
+{
+	uint16_t 	start_record_index;
+} __attribute__((packed));
+
 struct mrvl_cmd_read_ppr_log_rsp
 {
-	uint32_t	total_log_size;
-	uint32_t	log_offset;
-	uint16_t	more_log_data;
-	uint16_t	log_size;
-	uint8_t		log_data[];
+	uint16_t 	num_records;
+	uint8_t 	rsvd[6];
+	uint64_t	records[];
 } __attribute__((packed));
 
 /* Read Advance Test Log (opcode E607h) */

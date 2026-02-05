@@ -1406,38 +1406,42 @@ CXLMI_EXPORT int mrvl_cmd_get_adv_test_status(struct cxlmi_endpoint *ep,
 
 CXLMI_EXPORT int mrvl_cmd_read_ppr_log(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
+					struct mrvl_cmd_read_ppr_log_req *in,
 				    struct mrvl_cmd_read_ppr_log_rsp *ret,
-					size_t max_log_size)
+					size_t max_records)
 {
-	int rc;
-	ssize_t rsp_sz, rsp_sz_min;
+	int i, rc, num_records;
+	ssize_t req_sz, rsp_sz, rsp_sz_min;
+	struct mrvl_cmd_read_ppr_log_req *req_pl;
 	struct mrvl_cmd_read_ppr_log_rsp *rsp_pl;
-	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, READ_PPR_LOG);
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ADV_TEST_PPR, READ_PPR_LOG);
+	req_pl = (struct mrvl_cmd_read_ppr_log_req *)req->payload;
+	req_pl->start_record_index = cpu_to_le16(in->start_record_index);
 
 	rsp_sz_min = sizeof(*rsp) + sizeof(*rsp_pl);
-	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_log_size;
+	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl) + max_records * sizeof(rsp_pl->records[0]);
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz_min);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz_min);
 	if (rc)
 		return rc;
 
 	rsp_pl = (struct mrvl_cmd_read_ppr_log_rsp *)rsp->payload;
-	ret->total_log_size = le32_to_cpu(rsp_pl->total_log_size);
-	ret->log_offset = le32_to_cpu(rsp_pl->log_offset);
-	ret->more_log_data = le16_to_cpu(rsp_pl->more_log_data);
-	ret->log_size = le16_to_cpu(rsp_pl->log_size);
+	ret->num_records = le16_to_cpu(rsp_pl->num_records);
 
-	if (ret->log_size <= max_log_size)
-	{
-		memcpy(ret->log_data, rsp_pl->log_data, ret->log_size);
-	} else {
-		rc = -1; // invalid log length
+	num_records = ret->num_records > max_records ? max_records : ret->num_records;
+	for (i = 0; i < num_records; i++) {
+		ret->records[i] = le64_to_cpu(rsp_pl->records[i]);
 	}
 
 	return rc;
