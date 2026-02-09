@@ -468,8 +468,9 @@ struct mrvl_cmd_bootcfg_clear_req
 struct mrvl_cmd_get_ppr_status_rsp
 {
 	uint16_t 	mode;
-	uint16_t 	state;
-	uint16_t 	error_code;
+	uint16_t 	status;
+	uint16_t 	test_result;
+	uint16_t 	num_records;
 } __attribute__((packed));
 
 /* Get Advance Test Status (opcode E605h) */

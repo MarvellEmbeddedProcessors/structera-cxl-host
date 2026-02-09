@@ -1368,8 +1368,9 @@ CXLMI_EXPORT int mrvl_cmd_get_ppr_status(struct cxlmi_endpoint *ep,
 
 	rsp_pl = (struct mrvl_cmd_get_ppr_status_rsp *)rsp->payload;
 	ret->mode = le16_to_cpu(rsp_pl->mode);
-	ret->state = le16_to_cpu(rsp_pl->state);
-	ret->error_code = le16_to_cpu(rsp_pl->error_code);
+	ret->status = le16_to_cpu(rsp_pl->status);
+	ret->test_result = le16_to_cpu(rsp_pl->test_result);
+	ret->num_records = le16_to_cpu(rsp_pl->num_records);
 
 	return rc;
 }
