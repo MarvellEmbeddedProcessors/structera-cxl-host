@@ -1362,7 +1362,7 @@ CXLMI_EXPORT int mrvl_cmd_get_ppr_status(struct cxlmi_endpoint *ep,
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, &req, 0, rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
 	if (rc)
 		return rc;
 
