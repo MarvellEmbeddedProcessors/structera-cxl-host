@@ -755,7 +755,7 @@ CXLMI_EXPORT int mrvl_cmd_get_version_info(struct cxlmi_endpoint *ep,
 					size_t max_log_size)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz, rsp_sz_min;
+	ssize_t req_sz, rsp_sz, rsp_sz_min, log_size;
 	struct mrvl_cmd_get_version_info_req *req_pl;
 	struct mrvl_cmd_get_version_info_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -785,14 +785,10 @@ CXLMI_EXPORT int mrvl_cmd_get_version_info(struct cxlmi_endpoint *ep,
 	ret->current_log_size = le16_to_cpu(rsp_pl->current_log_size);
 	ret->current_offset = le16_to_cpu(rsp_pl->current_offset);
 	ret->more_data = le16_to_cpu(rsp_pl->more_data);
-	if (ret->current_log_size <= max_log_size)
-	{
-		memcpy(ret->data, rsp_pl->data, ret->current_log_size);
-	}
-	else
-	{
-		rc = -1; // invalid log length
-	}
+
+	log_size = ret->current_log_size > max_log_size ? max_log_size : ret->current_log_size;
+	memcpy(ret->data, rsp_pl->data, log_size);
+	ret->current_log_size = log_size;
 
 	return rc;
 }
@@ -804,7 +800,7 @@ CXLMI_EXPORT int mrvl_cmd_get_dtb_version_info(struct cxlmi_endpoint *ep,
 					size_t max_log_size)
 {
 	int rc;
-	ssize_t req_sz, rsp_sz, rsp_sz_min;
+	ssize_t req_sz, rsp_sz, rsp_sz_min, log_size;
 	struct mrvl_cmd_get_dtb_version_info_req *req_pl;
 	struct mrvl_cmd_get_dtb_version_info_rsp *rsp_pl;
 	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
@@ -835,14 +831,10 @@ CXLMI_EXPORT int mrvl_cmd_get_dtb_version_info(struct cxlmi_endpoint *ep,
 	ret->current_log_size = le16_to_cpu(rsp_pl->current_log_size);
 	ret->current_offset = le16_to_cpu(rsp_pl->current_offset);
 	ret->more_data = le16_to_cpu(rsp_pl->more_data);
-	if (ret->current_log_size <= max_log_size)
-	{
-		memcpy(ret->data, rsp_pl->data, ret->current_log_size);
-	}
-	else
-	{
-		rc = -1; // invalid log length
-	}
+
+	log_size = ret->current_log_size > max_log_size ? max_log_size : ret->current_log_size;
+	memcpy(ret->data, rsp_pl->data, log_size);
+	ret->current_log_size = log_size;
 
 	return rc;
 }
