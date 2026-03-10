@@ -435,6 +435,11 @@ struct mrvl_cmd_get_dpa_decode_parameters_rsp
 } __attribute__((packed));
 
 /* Query Boot Configuration (opcode E600h) */
+struct mrvl_cmd_bootcfg_query_req
+{
+	uint8_t config_type;
+} __attribute__((packed));
+
 struct mrvl_cmd_bootcfg_query_rsp
 {
 	uint32_t 	seq;

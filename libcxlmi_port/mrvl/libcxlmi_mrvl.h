@@ -144,6 +144,7 @@ int mrvl_cmd_get_dpa_decode_parameters(struct cxlmi_endpoint *ep,
 
 int mrvl_cmd_bootcfg_query(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
+				    struct mrvl_cmd_bootcfg_query_req *in,
 				    struct mrvl_cmd_bootcfg_query_rsp *ret);
 int mrvl_cmd_bootcfg_enable_ppr(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,

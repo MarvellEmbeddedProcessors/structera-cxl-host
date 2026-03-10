@@ -1234,22 +1234,32 @@ int mrvl_cmd_get_dpa_decode_parameters(struct cxlmi_endpoint *ep,
 
 CXLMI_EXPORT int mrvl_cmd_bootcfg_query(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
+					struct mrvl_cmd_bootcfg_query_req *in,
 				    struct mrvl_cmd_bootcfg_query_rsp *ret)
 {
 	int rc;
-	ssize_t rsp_sz;
+	ssize_t req_sz, rsp_sz;
+	struct mrvl_cmd_bootcfg_query_req *req_pl;
 	struct mrvl_cmd_bootcfg_query_rsp *rsp_pl;
-	struct cxlmi_cci_msg req;
+	_cleanup_free_ struct cxlmi_cci_msg *req = NULL;
 	_cleanup_free_ struct cxlmi_cci_msg *rsp = NULL;
 
-	arm_cci_request(ep, &req, 0, ADV_TEST_PPR, BOOTCFG_QUERY);
+	req_sz = sizeof(*req) + sizeof(*req_pl);
+	req = calloc(1, req_sz);
+	if (!req)
+		return -1;
+
+	arm_cci_request(ep, req, sizeof(*req_pl), ADV_TEST_PPR, BOOTCFG_QUERY);
+
+	req_pl = (struct mrvl_cmd_bootcfg_query_req *)req->payload;
+	req_pl->config_type = in->config_type;
 
 	rsp_sz = sizeof(*rsp) + sizeof(*rsp_pl);
 	rsp = calloc(1, rsp_sz);
 	if (!rsp)
 		return -1;
 
-	rc = send_cmd_cci(ep, ti, &req, sizeof(req), rsp, rsp_sz, rsp_sz);
+	rc = send_cmd_cci(ep, ti, req, req_sz, rsp, rsp_sz, rsp_sz);
 	if (rc)
 		return rc;
 
