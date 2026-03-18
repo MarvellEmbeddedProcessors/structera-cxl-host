@@ -146,26 +146,15 @@ int mrvl_cmd_bootcfg_query(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_bootcfg_query_req *in,
 				    struct mrvl_cmd_bootcfg_query_rsp *ret);
-int mrvl_cmd_bootcfg_enable_ppr(struct cxlmi_endpoint *ep,
-				    struct cxlmi_tunnel_info *ti,
-                    struct mrvl_cmd_bootcfg_enable_ppr_req *in);
 int mrvl_cmd_bootcfg_set_adv_tests(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_bootcfg_set_adv_tests_req *in);
 int mrvl_cmd_bootcfg_clear(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
                     struct mrvl_cmd_bootcfg_clear_req *in);
-int mrvl_cmd_get_ppr_status(struct cxlmi_endpoint *ep,
-				    struct cxlmi_tunnel_info *ti,
-				    struct mrvl_cmd_get_ppr_status_rsp *ret);
 int mrvl_cmd_get_adv_test_status(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_get_adv_test_status_rsp *ret);
-int mrvl_cmd_read_ppr_log(struct cxlmi_endpoint *ep,
-				    struct cxlmi_tunnel_info *ti,
-					struct mrvl_cmd_read_ppr_log_req *in,
-				    struct mrvl_cmd_read_ppr_log_rsp *ret,
-					size_t max_records);
 int mrvl_cmd_read_adv_test_log(struct cxlmi_endpoint *ep,
 				    struct cxlmi_tunnel_info *ti,
 				    struct mrvl_cmd_read_adv_test_log_rsp *ret,
