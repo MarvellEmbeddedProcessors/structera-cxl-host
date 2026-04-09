@@ -7,7 +7,7 @@
 
 inc_mrvl = include_directories('.', 'cxlmi')
 
-sources_mrvl = [ 
+sources_mrvl = [
     'cxlmi/mrvl_commands.c'
 ]
 
